@@ -37,7 +37,7 @@ export default function Chatbot() {
   useEffect(() => {
     if (open) {
       setTimeout(() => inputRef.current?.focus(), 200);
-      
+
     }
   }, [open]);
 
@@ -63,7 +63,7 @@ export default function Chatbot() {
       });
 
       if (!res.ok) {
-                setMessages((m) => {
+        setMessages((m) => {
           const updated = [...m];
           updated[updated.length - 1] = {
             role: 'assistant',
