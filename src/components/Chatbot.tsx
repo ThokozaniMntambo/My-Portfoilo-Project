@@ -37,7 +37,7 @@ export default function Chatbot() {
   useEffect(() => {
     if (open) {
       setTimeout(() => inputRef.current?.focus(), 200);
-      setHasNew(false);
+      
     }
   }, [open]);
 
@@ -63,12 +63,11 @@ export default function Chatbot() {
       });
 
       if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: 'Server error' }));
-        setMessages((m) => {
+                setMessages((m) => {
           const updated = [...m];
           updated[updated.length - 1] = {
             role: 'assistant',
-            content: err.error || 'Something went wrong. Please try again.',
+            content: 'Something went wrong. Please try again.',
           };
           return updated;
         });
@@ -76,7 +75,8 @@ export default function Chatbot() {
         return;
       }
 
-      const reader = res.body!.getReader();
+      const reader = res.body?.getReader()
+      if (!reader) throw new Error();
       const decoder = new TextDecoder();
       let buffer = '';
 
@@ -113,7 +113,7 @@ export default function Chatbot() {
                 return updated;
               });
             }
-          } catch {}
+          } catch { continue }
         }
       }
 
@@ -159,7 +159,7 @@ export default function Chatbot() {
               display: 'flex',
               flexDirection: 'column',
               background: '#0d1117',
-              maxHeight: '70vh',
+              maxHeight: 'min(70dvh, calc(100dvh - 6rem))',
             }}
           >
             {/* Header */}
@@ -183,7 +183,7 @@ export default function Chatbot() {
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', marginTop: 2 }}>
                   <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#10b981', animation: 'pulse 2s infinite' }} />
-                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Online</span>
+                  <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Portfolio assistant</span>
                 </div>
               </div>
               <button
@@ -327,7 +327,7 @@ export default function Chatbot() {
                 background: 'rgba(0,0,0,0.3)',
               }}
             >
-              <input
+              <input aria-label="Message to portfolio assistant"
                 ref={inputRef}
                 type="text"
                 value={input}
@@ -351,7 +351,7 @@ export default function Chatbot() {
                 onBlur={(e) => (e.target.style.borderColor = 'rgba(255,255,255,0.1)')}
               />
               <button
-                type="submit"
+                type="submit" aria-label="Send chat message"
                 disabled={!input.trim() || streaming}
                 style={{
                   width: 38, height: 38, borderRadius: 10, border: 'none',
@@ -378,8 +378,8 @@ export default function Chatbot() {
         transition={{ delay: 1.5, type: 'spring', stiffness: 200 }}
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.95 }}
-        onClick={() => setOpen((o) => !o)}
-        aria-label="Open chat"
+        onClick={() => { setHasNew(false); setOpen((o) => !o) }}
+        aria-expanded={open} aria-label={open ? "Close chat" : "Open chat"}
         style={{
           position: 'fixed',
           bottom: '1.5rem',
