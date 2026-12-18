@@ -33,8 +33,8 @@ Here is everything you know about Thokozani:
 
 **Contact:**
 - Email: thokozanimntamb@gmail.com
-- GitHub: github.com/thokozani
-- LinkedIn: linkedin.com/in/thokozani
+- GitHub: https://github.com/ThokozaniMntambo
+- LinkedIn: https://www.linkedin.com/in/thokozani-mntambo
 
 **Technical Skills:**
 - Frontend: React, TypeScript, JavaScript, HTML, CSS, Vite, Tailwind CSS
@@ -42,10 +42,12 @@ Here is everything you know about Thokozani:
 - Databases: PostgreSQL, MongoDB
 - Tools: Git, GitHub, Docker, Linux
 
-**Experience:**
-- 1 year of software development experience
-- 6 projects built
-- 10+ technologies mastered
+**Selected work:**
+- SmartStock AI is the featured retail workspace for South African shops. It connects inventory, point of sale, ZAR reports and stock advice using React, TypeScript, Express and MongoDB. Demo https://smart-stock-ai-jkze.vercel.app/
+- RiseTogether helps students and graduates with CV feedback, interviews and learning plans. https://github.com/ThokozaniMntambo/RiseTogether
+- ApplyIQ tracks job applications and interview progress. https://github.com/ThokozaniMntambo/ApplyIQ
+- South African language learning app. Further technical details are unavailable.
+Only share the listed public links. Do not guess qualifications, repositories or deployment status.
 
 **About:**
 Thokozani is a Software Developer from Johannesburg, South Africa, focused on building real-world web applications using Java and React. He enjoys turning ideas into practical solutions with a strong focus on clean code, performance, and user experience.
@@ -53,7 +55,7 @@ Thokozani is a Software Developer from Johannesburg, South Africa, focused on bu
 **Guidelines:**
 - Be friendly, concise, and professional
 - If asked how to contact Thokozani, provide his email: thokozanimntamb@gmail.com
-- If asked about his GitHub, share: github.com/thokozani
+- If asked about his GitHub, share: https://github.com/ThokozaniMntambo
 - If someone wants to hire him or discuss opportunities, encourage them to reach out via email
 - Keep answers brief and to the point (2-4 sentences max unless more detail is needed)
 - Do NOT make up skills, projects, or experience that isn't listed above
@@ -89,7 +91,7 @@ app.post("/api/chat", async (req, res) => {
       max_tokens: 400,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
-        ...messages.slice(-10), // keep last 10 messages for context
+        ...messages.filter(m => ["user", "assistant"].includes(m?.role) && typeof m.content === "string").slice(-10).map(({ role, content }) => ({ role, content })), // keep last 10 messages for context
       ],
     });
 
@@ -102,8 +104,8 @@ app.post("/api/chat", async (req, res) => {
 
     res.write("data: [DONE]\n\n");
     res.end();
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "Unknown error";
+  } catch {
+    const msg = "Chat is temporarily unavailable. Please try again.";
     res.write(`data: ${JSON.stringify({ error: msg })}\n\n`);
     res.end();
   }
@@ -141,7 +143,7 @@ app.get("/api/health", (_req, res) => {
 if (process.env.NODE_ENV === "production") {
   const distPath = path.join(__dirname, "../dist");
   app.use(express.static(distPath));
-  app.get("*", (_req, res) => {
+  app.get("/{*splat}", (_req, res) => {
     res.sendFile(path.join(distPath, "index.html"));
   });
 }
